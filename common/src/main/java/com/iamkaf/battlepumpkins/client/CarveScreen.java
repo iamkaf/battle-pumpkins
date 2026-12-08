@@ -142,8 +142,20 @@ public class CarveScreen extends Screen {
         return x >= 0 && y >= 0 && x < Face.SIZE && y < Face.SIZE ? new int[]{x, y} : null;
     }
 
-    //? if >=26.1 {
+    //? if >=26.4 {
     @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        drawPanel(new Canvas(graphics));
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        drawFace(new Canvas(graphics));
+    }
+    //?} else if >=26.1 {
+    /*@Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         drawPanel(new Canvas(graphics));
@@ -154,7 +166,7 @@ public class CarveScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         drawFace(new Canvas(graphics));
     }
-    //?} else {
+    *///?} else {
     /*@Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);

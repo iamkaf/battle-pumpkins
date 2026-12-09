@@ -11,7 +11,7 @@ stonecutter active "26.4".let { multiloaderStonecutter.active(it) }
 multiloaderArtifacts {
     horizontalMerge {
         enabled.set(true)
-        versions.addAll("1.21.11", "26.1.2", "26.2", "26.3")
+        versions.addAll("1.21.11", "26.1.2", "26.2", "26.3", "26.4")
         acknowledgeUnsafeVersion("1.21.11")
     }
 }

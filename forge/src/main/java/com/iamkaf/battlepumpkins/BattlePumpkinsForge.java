@@ -10,11 +10,9 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLLoader;
 //? if >=26.4 {
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.Registry;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.registries.RegisterEvent;
 //?} else {
 /*import net.minecraftforge.client.event.EntityRenderersEvent;
 *///?}
@@ -27,8 +25,13 @@ public class BattlePumpkinsForge {
         if (FMLLoader.getDist().isClient()) {
             KonfigForgeClientScreens.register(Constants.MOD_ID);
             //? if >=26.4 {
-            // Forge 26.4 freezes client registries before mods load and fires no register event for them.
-            FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event -> event.enqueueWork(BattlePumpkinsForge::registerRenderers));
+            // 26.4 keeps entity renderers in a client registry keyed by entity type id.
+            RegisterEvent.getBus(context.getModBusGroup()).addListener(event -> event.register(ClientRegistries.ENTITY_RENDERER, helper -> BattlePumpkinsClient.registerRenderers(new BattlePumpkinsClient.RendererSink() {
+                @Override
+                public <T extends Entity> void register(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
+                    helper.register(BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
+                }
+            })));
             //?} else {
             /*EntityRenderersEvent.RegisterRenderers.BUS.addListener(event -> BattlePumpkinsClient.registerRenderers(new BattlePumpkinsClient.RendererSink() {
                 @Override
@@ -39,19 +42,4 @@ public class BattlePumpkinsForge {
             *///?}
         }
     }
-
-    //? if >=26.4 {
-    @SuppressWarnings("deprecation")
-    private static void registerRenderers() {
-        MappedRegistry<EntityRendererProvider<?>> renderers = (MappedRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
-        renderers.unfreeze();
-        BattlePumpkinsClient.registerRenderers(new BattlePumpkinsClient.RendererSink() {
-            @Override
-            public <T extends Entity> void register(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
-                Registry.register(renderers, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
-            }
-        });
-        renderers.freeze();
-    }
-    //?}
 }
